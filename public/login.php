@@ -2,6 +2,7 @@
 declare(strict_types=1);
 session_start();
 require __DIR__ . '/../config/database.php';
+require __DIR__ . '/../config/preferences.php';
 
 $erreur = isset($_GET['timeout']) ? 'Session expirée, veuillez vous reconnecter.' : '';
 
@@ -50,18 +51,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html>
-<html lang="fr">
-<head><meta charset="UTF-8"><title>Connexion</title></head>
-<body>
-<h1>Connexion</h1>
-<?php if ($erreur !== ''): ?>
-    <p style="color:red"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></p>
-<?php endif; ?>
-<form method="post">
-    <input type="email" name="email" placeholder="Email" required><br>
-    <input type="password" name="password" placeholder="Mot de passe" required><br>
-    <label><input type="checkbox" name="remember" value="1"> Se souvenir de moi</label><br>
-    <button type="submit">Se connecter</button>
-</form>
+<html lang="fr" data-bs-theme="<?= htmlspecialchars(get_theme(), ENT_QUOTES, 'UTF-8') ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+</head>
+<body class="bg-body-tertiary">
+<main class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow-sm w-100" style="max-width: 420px;">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-3 text-center">Connexion</h1>
+
+            <?php if ($erreur !== ''): ?>
+                <div class="alert alert-danger" role="alert">
+                    <?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
+
+            <form method="post">
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="remember" value="1" id="remember">
+                    <label class="form-check-label" for="remember">Se souvenir de moi</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+            </form>
+        </div>
+    </div>
+</main>
 </body>
 </html>

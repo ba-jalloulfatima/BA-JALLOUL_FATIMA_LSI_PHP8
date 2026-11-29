@@ -1,18 +1,16 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../config/auth.php';
-require __DIR__ . '/../config/navbar.php';
-require_once __DIR__ . '/../config/preferences.php';
-
+require __DIR__ . '/../config/layout.php';
 
 $role = $_SESSION['role'];
 $uid  = $_SESSION['user_id'];
 
-$statut = $_GET['statut'] ?? '';
+$statut = input_str($_GET, 'statut');
 if (!in_array($statut, ['disponible', 'reserve'], true)) {
     $statut = '';
 }
-$motcle = trim($_GET['motcle'] ?? '');
+$motcle = input_str($_GET, 'motcle');
 
 $stmt = $pdo->prepare(
     'SELECT s.id, s.titre, s.description, s.technologies, s.statut,
@@ -41,72 +39,75 @@ $messages = [
     'supprime'     => 'Sujet supprimé.',
     'erreur'       => 'Erreur technique, réessayez.',
 ];
-$cle = $_GET['msg'] ?? '';
-$msg = is_string($cle) ? ($messages[$cle] ?? '') : '';
+$msg = $messages[input_str($_GET, 'msg')] ?? '';
+
+render_head('Catalogue des sujets');
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head><meta charset="UTF-8"><title>Catalogue des sujets</title></head>
-<body>
-    <?php render_navbar();?>
-<h1>Catalogue des sujets PFE</h1>
-<p><a href="index.php">Accueil</a>
-<?php if ($role === 'encadrant'): ?>
- | <a href="publier.php">Publier un sujet</a>
-<?php elseif ($role === 'etudiant'): ?>
- | <a href="mon_sujet.php">Mon sujet</a>
-<?php endif; ?>
- | <a href="logout.php">Se déconnecter</a>
-</p>
+<h1 class="h3 mb-3">Catalogue des sujets PFE</h1>
 
 <?php if ($msg !== ''): ?>
-    <p style="color:green"><?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') ?></p>
+    <div class="alert alert-info"><?= e($msg) ?></div>
 <?php endif; ?>
 
-<form method="get">
-    <select name="statut">
-        <option value="">Tous les statuts</option>
-        <option value="disponible" <?= $statut === 'disponible' ? 'selected' : '' ?>>Disponible</option>
-        <option value="reserve" <?= $statut === 'reserve' ? 'selected' : '' ?>>Réservé</option>
-    </select>
-    <input type="text" name="motcle" placeholder="Technologie (ex: PHP)"
-           value="<?= htmlspecialchars($motcle, ENT_QUOTES, 'UTF-8') ?>">
-    <button type="submit">Filtrer</button>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-4">
+        <select name="statut" class="form-select">
+            <option value="">Tous les statuts</option>
+            <option value="disponible" <?= $statut === 'disponible' ? 'selected' : '' ?>>Disponible</option>
+            <option value="reserve" <?= $statut === 'reserve' ? 'selected' : '' ?>>Réservé</option>
+        </select>
+    </div>
+    <div class="col-sm-5">
+        <input type="text" name="motcle" class="form-control"
+               placeholder="Technologie (ex: PHP)" value="<?= e($motcle) ?>">
+    </div>
+    <div class="col-sm-3">
+        <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+    </div>
 </form>
 
-<table border="1" cellpadding="6">
-    <tr>
-        <th>Titre</th><th>Description</th><th>Technologies</th>
-        <th>Encadrant</th><th>Statut</th><th>Action</th>
-    </tr>
+<div class="table-responsive">
+<table class="table table-striped table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Titre</th><th>Description</th><th>Technologies</th>
+            <th>Encadrant</th><th>Statut</th><th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
     <?php foreach ($sujets as $s): ?>
-    <tr>
-        <td><?= htmlspecialchars($s['titre'], ENT_QUOTES, 'UTF-8') ?></td>
-        <td><?= htmlspecialchars($s['description'], ENT_QUOTES, 'UTF-8') ?></td>
-        <td><?= htmlspecialchars($s['technologies'], ENT_QUOTES, 'UTF-8') ?></td>
-        <td><?= htmlspecialchars($s['encadrant'], ENT_QUOTES, 'UTF-8') ?></td>
-        <td><?= htmlspecialchars($s['statut'], ENT_QUOTES, 'UTF-8') ?></td>
-        <td>
-        <?php if ($role === 'encadrant' && (int) $s['encadrant_id'] === $uid && $s['statut'] === 'disponible'): ?>
-            <a href="modifier.php?id=<?= (int) $s['id'] ?>">Modifier</a>
-            <form method="post" action="supprimer.php" style="display:inline"
-                  onsubmit="return confirm('Supprimer ce sujet ?');">
-                <input type="hidden" name="sujet_id" value="<?= (int) $s['id'] ?>">
-                <button type="submit">Supprimer</button>
-            </form>
-        <?php elseif ($s['statut'] === 'reserve' && $role === 'etudiant' && (int) $s['etudiant_id'] === $uid): ?>
-            Votre sujet
-        <?php elseif ($s['statut'] === 'reserve'): ?>
-            Déjà réservé
-        <?php elseif ($role === 'etudiant'): ?>
-            <form method="post" action="reserver.php">
-                <input type="hidden" name="sujet_id" value="<?= (int) $s['id'] ?>">
-                <button type="submit">Réserver</button>
-            </form>
-        <?php endif; ?>
-        </td>
-    </tr>
+        <tr>
+            <td><?= e($s['titre']) ?></td>
+            <td><?= e($s['description']) ?></td>
+            <td><?= e($s['technologies']) ?></td>
+            <td><?= e($s['encadrant']) ?></td>
+            <td>
+                <span class="badge <?= $s['statut'] === 'disponible' ? 'text-bg-success' : 'text-bg-secondary' ?>">
+                    <?= e($s['statut']) ?>
+                </span>
+            </td>
+            <td>
+            <?php if ($role === 'encadrant' && (int) $s['encadrant_id'] === $uid && $s['statut'] === 'disponible'): ?>
+                <a class="btn btn-sm btn-outline-primary" href="modifier.php?id=<?= (int) $s['id'] ?>">Modifier</a>
+                <form method="post" action="supprimer.php" class="d-inline"
+                      onsubmit="return confirm('Supprimer ce sujet ?');">
+                    <input type="hidden" name="sujet_id" value="<?= (int) $s['id'] ?>">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                </form>
+            <?php elseif ($s['statut'] === 'reserve' && $role === 'etudiant' && (int) $s['etudiant_id'] === $uid): ?>
+                <strong>Votre sujet</strong>
+            <?php elseif ($s['statut'] === 'reserve'): ?>
+                <span class="text-secondary">Déjà réservé</span>
+            <?php elseif ($role === 'etudiant'): ?>
+                <form method="post" action="reserver.php">
+                    <input type="hidden" name="sujet_id" value="<?= (int) $s['id'] ?>">
+                    <button type="submit" class="btn btn-sm btn-primary">Réserver</button>
+                </form>
+            <?php endif; ?>
+            </td>
+        </tr>
     <?php endforeach; ?>
+    </tbody>
 </table>
-</body>
-</html>
+</div>
+<?php render_foot();
