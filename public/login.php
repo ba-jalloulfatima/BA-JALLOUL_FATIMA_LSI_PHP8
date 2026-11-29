@@ -1,14 +1,22 @@
 <?php
 declare(strict_types=1);
+
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
 session_start();
+
 require __DIR__ . '/../config/database.php';
 require __DIR__ . '/../config/preferences.php';
 
 $erreur = isset($_GET['timeout']) ? 'Session expirée, veuillez vous reconnecter.' : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $email    = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
         $erreur = 'Identifiants invalides.';
@@ -53,6 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="<?= htmlspecialchars(get_theme(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+<link rel="stylesheet" href="css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Connexion</title>

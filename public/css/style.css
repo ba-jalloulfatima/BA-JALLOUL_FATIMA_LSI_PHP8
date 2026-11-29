@@ -1,0 +1,11 @@
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle 320px at 88% 14%, rgba(13,110,253,.30) 0 98%, transparent 100%),
+        radial-gradient(circle 260px at 8% 85%,  rgba(32,201,151,.28) 0 98%, transparent 100%),
+        radial-gradient(circle 180px at 55% 60%, rgba(102,16,242,.20) 0 98%, transparent 100%);
+}

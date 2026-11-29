@@ -29,6 +29,8 @@ function render_head(string $titre): void
 <!DOCTYPE html>
 <html lang="<?= e($lang) ?>" data-bs-theme="<?= e($theme) ?>">
 <head>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+<link rel="stylesheet" href="css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($titre) ?></title>
@@ -57,7 +59,7 @@ function render_head(string $titre): void
                 </ul>
                 <form method="post" action="preferences.php" class="d-flex gap-2">
                     <input type="hidden" name="retour" value="<?= e($retour) ?>">
-                    <select name="theme" class="form-select form-select-sm">
+                    <select name="theme" class="form-select form-select-sm" style="min-width: 6.5rem">
                         <option value="light" <?= $theme === 'light' ? 'selected' : '' ?>>Clair</option>
                         <option value="dark" <?= $theme === 'dark' ? 'selected' : '' ?>>Sombre</option>
                     </select>
