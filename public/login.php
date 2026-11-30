@@ -10,16 +10,16 @@ session_set_cookie_params([
 session_start();
 
 require __DIR__ . '/../config/database.php';
-require __DIR__ . '/../config/preferences.php';
+require __DIR__ . '/../config/lang.php';
 
-$erreur = isset($_GET['timeout']) ? 'Session expirée, veuillez vous reconnecter.' : '';
+$erreur = isset($_GET['timeout']) ? t('err_timeout') : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
     $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
-        $erreur = 'Identifiants invalides.';
+        $erreur = t('err_invalid');
     } else {
         $stmt = $pdo->prepare(
             'SELECT id, nom, password_hash, role FROM users WHERE email = :email'
@@ -54,25 +54,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: index.php');
             exit;
         }
-        $erreur = 'Identifiants invalides.';
+        $erreur = t('err_invalid');
     }
 }
 ?>
 <!DOCTYPE html>
-<html lang="fr" data-bs-theme="<?= htmlspecialchars(get_theme(), ENT_QUOTES, 'UTF-8') ?>">
+<html lang="<?= htmlspecialchars(get_lang(), ENT_QUOTES, 'UTF-8') ?>" data-bs-theme="<?= htmlspecialchars(get_theme(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-<link rel="stylesheet" href="css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Connexion</title>
+    <title><?= htmlspecialchars(t('login_title'), ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-body-tertiary">
+<body>
 <main class="container d-flex justify-content-center align-items-center min-vh-100">
     <div class="card shadow-sm w-100" style="max-width: 420px;">
         <div class="card-body p-4">
-            <h1 class="h4 mb-3 text-center">Connexion</h1>
+            <h1 class="h4 mb-3 text-center"><?= htmlspecialchars(t('login_title'), ENT_QUOTES, 'UTF-8') ?></h1>
 
             <?php if ($erreur !== ''): ?>
                 <div class="alert alert-danger" role="alert">
@@ -82,18 +81,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <form method="post">
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
+                    <label for="email" class="form-label"><?= htmlspecialchars(t('email'), ENT_QUOTES, 'UTF-8') ?></label>
                     <input type="email" class="form-control" id="email" name="email" required autofocus>
                 </div>
                 <div class="mb-3">
-                    <label for="password" class="form-label">Mot de passe</label>
+                    <label for="password" class="form-label"><?= htmlspecialchars(t('password'), ENT_QUOTES, 'UTF-8') ?></label>
                     <input type="password" class="form-control" id="password" name="password" required>
                 </div>
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" name="remember" value="1" id="remember">
-                    <label class="form-check-label" for="remember">Se souvenir de moi</label>
+                    <label class="form-check-label" for="remember"><?= htmlspecialchars(t('remember'), ENT_QUOTES, 'UTF-8') ?></label>
                 </div>
-                <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+                <button type="submit" class="btn btn-primary w-100"><?= htmlspecialchars(t('login_btn'), ENT_QUOTES, 'UTF-8') ?></button>
             </form>
         </div>
     </div>

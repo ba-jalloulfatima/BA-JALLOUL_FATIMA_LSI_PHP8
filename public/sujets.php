@@ -30,20 +30,20 @@ $stmt->execute([
 $sujets = $stmt->fetchAll();
 
 $messages = [
-    'ok'           => 'Sujet réservé avec succès.',
-    'deja'         => 'Vous avez déjà réservé un sujet.',
-    'indisponible' => 'Ce sujet n\'est plus disponible.',
-    'invalide'     => 'Requête invalide.',
-    'interdit'     => 'Action non autorisée.',
-    'modifie'      => 'Sujet modifié.',
-    'supprime'     => 'Sujet supprimé.',
-    'erreur'       => 'Erreur technique, réessayez.',
+    'ok'           => t('msg_ok'),
+    'deja'         => t('msg_deja'),
+    'indisponible' => t('msg_indisponible'),
+    'invalide'     => t('msg_invalide'),
+    'interdit'     => t('msg_interdit'),
+    'modifie'      => t('msg_modifie'),
+    'supprime'     => t('msg_supprime'),
+    'erreur'       => t('msg_erreur'),
 ];
 $msg = $messages[input_str($_GET, 'msg')] ?? '';
 
-render_head('Catalogue des sujets');
+render_head(t('catalogue_title'));
 ?>
-<h1 class="h3 mb-3">Catalogue des sujets PFE</h1>
+<h1 class="h3 mb-3"><?= e(t('catalogue_title')) ?></h1>
 
 <?php if ($msg !== ''): ?>
     <div class="alert alert-info"><?= e($msg) ?></div>
@@ -52,17 +52,17 @@ render_head('Catalogue des sujets');
 <form method="get" class="row g-2 mb-3">
     <div class="col-sm-4">
         <select name="statut" class="form-select">
-            <option value="">Tous les statuts</option>
-            <option value="disponible" <?= $statut === 'disponible' ? 'selected' : '' ?>>Disponible</option>
-            <option value="reserve" <?= $statut === 'reserve' ? 'selected' : '' ?>>Réservé</option>
+            <option value=""><?= e(t('all_statuses')) ?></option>
+            <option value="disponible" <?= $statut === 'disponible' ? 'selected' : '' ?>><?= e(t('st_disponible')) ?></option>
+            <option value="reserve" <?= $statut === 'reserve' ? 'selected' : '' ?>><?= e(t('st_reserve')) ?></option>
         </select>
     </div>
     <div class="col-sm-5">
         <input type="text" name="motcle" class="form-control"
-               placeholder="Technologie (ex: PHP)" value="<?= e($motcle) ?>">
+               placeholder="<?= e(t('keyword_ph')) ?>" value="<?= e($motcle) ?>">
     </div>
     <div class="col-sm-3">
-        <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+        <button type="submit" class="btn btn-primary w-100"><?= e(t('filter')) ?></button>
     </div>
 </form>
 
@@ -70,8 +70,8 @@ render_head('Catalogue des sujets');
 <table class="table table-striped table-hover align-middle">
     <thead>
         <tr>
-            <th>Titre</th><th>Description</th><th>Technologies</th>
-            <th>Encadrant</th><th>Statut</th><th>Action</th>
+            <th><?= e(t('col_title')) ?></th><th><?= e(t('col_description')) ?></th><th><?= e(t('col_tech')) ?></th>
+            <th><?= e(t('col_supervisor')) ?></th><th><?= e(t('col_status')) ?></th><th><?= e(t('col_action')) ?></th>
         </tr>
     </thead>
     <tbody>
@@ -83,25 +83,25 @@ render_head('Catalogue des sujets');
             <td><?= e($s['encadrant']) ?></td>
             <td>
                 <span class="badge <?= $s['statut'] === 'disponible' ? 'text-bg-success' : 'text-bg-secondary' ?>">
-                    <?= e($s['statut']) ?>
+                    <?= e(t('st_' . $s['statut'])) ?>
                 </span>
             </td>
             <td>
             <?php if ($role === 'encadrant' && (int) $s['encadrant_id'] === $uid && $s['statut'] === 'disponible'): ?>
-                <a class="btn btn-sm btn-outline-primary" href="modifier.php?id=<?= (int) $s['id'] ?>">Modifier</a>
+                <a class="btn btn-sm btn-outline-primary" href="modifier.php?id=<?= (int) $s['id'] ?>"><?= e(t('edit')) ?></a>
                 <form method="post" action="supprimer.php" class="d-inline"
-                      onsubmit="return confirm('Supprimer ce sujet ?');">
+                      onsubmit="return confirm(<?= e(json_encode(t('delete_confirm'), JSON_UNESCAPED_UNICODE)) ?>);">
                     <input type="hidden" name="sujet_id" value="<?= (int) $s['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><?= e(t('delete')) ?></button>
                 </form>
             <?php elseif ($s['statut'] === 'reserve' && $role === 'etudiant' && (int) $s['etudiant_id'] === $uid): ?>
-                <strong>Votre sujet</strong>
+                <strong><?= e(t('your_subject')) ?></strong>
             <?php elseif ($s['statut'] === 'reserve'): ?>
-                <span class="text-secondary">Déjà réservé</span>
+                <span class="text-secondary"><?= e(t('already_reserved')) ?></span>
             <?php elseif ($role === 'etudiant'): ?>
                 <form method="post" action="reserver.php">
                     <input type="hidden" name="sujet_id" value="<?= (int) $s['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-primary">Réserver</button>
+                    <button type="submit" class="btn btn-sm btn-primary"><?= e(t('reserve')) ?></button>
                 </form>
             <?php endif; ?>
             </td>
